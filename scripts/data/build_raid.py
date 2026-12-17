@@ -27,6 +27,7 @@ REGIONS = {
 }
 ROW = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12},", re.MULTILINE)
 CAP = {"train": 300, "calibration": 400}
+LONG = (400, 499)
 
 
 def fetch(start):
@@ -49,6 +50,26 @@ def rows_in(chunk):
         return []
     rows = list(csv.reader(io.StringIO(text[first.start():])))[:-1]
     return [r for r in rows if len(r) == 11]
+
+
+def is_long(rec, domain):
+    return rec["domain"] == domain and LONG[0] <= rec["n_words"] <= LONG[1]
+
+
+def match_long(records, chosen):
+    rng = rng_for("calibration-long")
+    taken = {r["id"] for r in chosen}
+    added, dropped = [], set()
+    for domain in CALIBRATION_DOMAINS:
+        missing = sum(1 if r["label"] == "human" else -1 for r in chosen if is_long(r, domain))
+        spare = [r for r in records
+                 if is_long(r, domain) and r["label"] == "ai" and r["id"] not in taken]
+        shorter = [r for r in chosen if r["domain"] == domain and r["label"] == "ai"
+                   and bin_of(r["n_words"]) == bin_of(LONG[0]) and r["n_words"] < LONG[0]]
+        n = max(0, min(missing, len(spare), len(shorter)))
+        added += round_robin(spare, lambda r: r["generator"], n, rng)
+        dropped |= {r["id"] for r in rng.sample(shorter, n)}
+    return [r for r in chosen if r["id"] not in dropped] + added
 
 
 def main():
@@ -96,6 +117,8 @@ def main():
                 ai = [r for r in cell if r["label"] == "ai"]
                 n = min(len(human), len(ai), CAP[split])
                 out += rng.sample(human, n) + round_robin(ai, lambda r: r["generator"], n, rng)
+        if split == "calibration":
+            out = match_long(records, out)
         rng.shuffle(out)
         write_split(split, out, extra)
 
