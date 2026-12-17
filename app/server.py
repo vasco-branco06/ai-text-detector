@@ -8,7 +8,7 @@ from string import Template
 from urllib.parse import parse_qs
 
 from detector.model import explain, thresholds_path
-from detector.verdict import MIN_WORDS, verdict
+from detector.verdict import MIN_WORDS, bin_for, verdict
 
 HOST = "127.0.0.1"
 MAX_CHARS = 20_000
@@ -127,14 +127,6 @@ def load_bins() -> list[dict]:
     except (OSError, ValueError, KeyError, TypeError):
         return []
     return bins
-
-
-def bin_for(n_words: int, bins: list[dict]) -> dict | None:
-    for b in bins:
-        top = b["max_words"]
-        if int(b["min_words"]) <= n_words and (top is None or n_words <= int(top)):
-            return b
-    return None
 
 
 def mark(word: str, score: float, peak: float) -> str:
