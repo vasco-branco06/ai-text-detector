@@ -6,6 +6,8 @@ It is a learning project. Treat the answer as a signal, never as proof, and do n
 
 ![Token chart in compare mode, two scientific abstracts](docs/img/compare.jpg)
 
+*Compare mode: one human and one AI scientific abstract. The top two panels show one dot per token; the bottom panel overlays both texts.*
+
 ## Run it
 
 You need [git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/). No API key, no GPU.
