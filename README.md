@@ -44,12 +44,12 @@ On the calibration set (1620 human and 1620 AI texts, news and reviews, GPT-4 an
 | | |
 |---|---|
 | Human texts flagged as AI | 0.8% (95% interval 0.5% to 1.4%) |
-| AI texts caught | 63.8% |
-| Human texts confirmed as human | 42.5% |
+| AI texts caught | 62.6% |
+| Human texts confirmed as human | 50.7% |
 | AI texts called human | 1.9% |
-| Answered "unsure" | 45.5% |
+| Answered "unsure" | 42.0% |
 
-On 3888 essays by school students learning English ([ELLIPSE](https://github.com/scrosseye/ELLIPSE-Corpus)): 0.3% flagged as AI (0.2% to 0.6%), 35.1% confirmed human, 64.6% unsure.
+On 3888 essays by school students learning English ([ELLIPSE](https://github.com/scrosseye/ELLIPSE-Corpus)): 0.3% flagged as AI (0.2% to 0.6%), 70.8% confirmed human, 28.9% unsure.
 
 On topics or generators left out of training (validation inside the training data, AI caught when 2% of humans are flagged): 76% on unseen topics and 77% on unseen generators on average. About a dozen feature sets were compared this way, so treat these as optimistic too.
 
@@ -59,7 +59,8 @@ A separate sealed test set exists and has not been opened yet.
 
 - Some generators slip through: Cohere is caught only 38% of the time when unseen.
 - On unseen topics, the cut-off carried over from training flags 3.3% of humans, above the 2% target.
-- Texts of 400 words or more are almost always "unsure": there are too few long AI texts to calibrate them.
+- Texts of 400 words or more are still "unsure" 45% of the time on the calibration set, and only 57% of the AI ones are caught.
+- No AI text in the calibration set is 500 words or longer, so the answer for very long texts is less tested.
 - Edited or paraphrased AI text, and models unlike those in training, can pass as human.
 - Formal, formulaic or non-native writing can be flagged.
 - English only.
