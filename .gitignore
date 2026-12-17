@@ -1,0 +1,12 @@
+.venv/
+.worktrees/
+__pycache__/
+data/raw/
+data/processed/
+vault/
+artifacts/
+runs/
+models/
+.pytest_cache/
+.ruff_cache/
+.env
