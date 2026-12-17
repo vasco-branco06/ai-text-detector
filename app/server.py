@@ -192,15 +192,44 @@ def ranked(text: str, tokens: list[dict], sign: int, colour: str) -> str:
     return "".join(rows) or '<p class="muted">None.</p>'
 
 
-def dot_chart(
-    series: list[tuple[list[float], list[str], list[str]]],
-    caption: str,
-    stems: bool = False,
-) -> str:
-    sizes = sorted(abs(score) for scores, _, _ in series for score in scores)
-    if not sizes:
+def words_of(text: str, tokens: list[dict]) -> list[str]:
+    return [text[t["start"] : t["end"]].strip() for t in tokens]
+
+
+def token_chart(text: str, tokens: list[dict]) -> str:
+    scores = [t["contribution"] for t in tokens]
+    if not scores:
         return ""
+    words = words_of(text, tokens)
+    sizes = sorted(map(abs, scores))
     cap = sizes[int(0.95 * (len(sizes) - 1))] or sizes[-1] or 1
+    step = 660 / max(len(scores) - 1, 1)
+    radius = min(max(step * 0.45, 2), 5)
+    xs = [30 + i * step for i in range(len(scores))]
+    ys = [120 - 95 * max(-1.0, min(1.0, score / cap)) for score in scores]
+    stems, dots, labels, placed = [], [], [], []
+    for score, word, x, y in zip(scores, words, xs, ys):
+        towards, colour = ("AI", "#b45309") if score > 0 else ("human", "#1d4ed8")
+        stems.append(
+            f'<line x1="{x:.1f}" x2="{x:.1f}" y1="120" y2="{y:.1f}" '
+            f'stroke="{colour}" stroke-opacity="0.35"/>'
+        )
+        dots.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius:.1f}" fill="{colour}" '
+            f'stroke="{colour}" opacity="0.75">'
+            f"<title>{escape(word + ' (towards ' + towards + ')')}</title></circle>"
+        )
+    for i in sorted(range(len(scores)), key=lambda i: -abs(scores[i]))[:3]:
+        x = xs[i]
+        ly = max(ys[i] - 10, 22) if scores[i] > 0 else min(ys[i] + 18, 226)
+        while any(abs(x - px) < 80 and abs(ly - py) < 11 for px, py in placed):
+            ly -= 12
+        placed.append((x, ly))
+        anchor = "end" if x > 600 else "start" if x < 90 else "middle"
+        labels.append(
+            f'<text x="{x:.1f}" y="{ly:.1f}" text-anchor="{anchor}" class="lab">'
+            f"{escape(words[i][:14])}</text>"
+        )
     back = [
         '<rect x="30" y="10" width="660" height="110" fill="#fdf6ec"/>',
         '<rect x="30" y="120" width="660" height="110" fill="#eff4fd"/>',
@@ -208,39 +237,6 @@ def dot_chart(
     back += [
         f'<line x1="30" x2="690" y1="{y}" y2="{y}" stroke="#e8e6df"/>' for y in (47, 83, 157, 193)
     ]
-    dots, extras = [], []
-    for n, (scores, words, colours) in enumerate(series):
-        step = 660 / max(len(scores) - 1, 1)
-        radius = min(max(step * 0.45, 2), 5)
-        ys = [120 - 95 * max(-1.0, min(1.0, score / cap)) for score in scores]
-        for i, (score, word, colour, y) in enumerate(zip(scores, words, colours, ys)):
-            towards = "AI" if score > 0 else "human"
-            fill = colour if n == 0 else "none"
-            x = 30 + i * step
-            if stems:
-                extras.append(
-                    f'<line x1="{x:.1f}" x2="{x:.1f}" y1="120" y2="{y:.1f}" '
-                    f'stroke="{colour}" stroke-opacity="0.35"/>'
-                )
-            dots.append(
-                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius:.1f}" fill="{fill}" '
-                f'stroke="{colour}" opacity="0.75">'
-                f"<title>{escape(word + ' (towards ' + towards + ')')}</title></circle>"
-            )
-        if stems:
-            placed = []
-            for i in sorted(range(len(scores)), key=lambda i: -abs(scores[i]))[:3]:
-                x = 30 + i * step
-                label = escape(words[i][:14])
-                above = scores[i] > 0
-                ly = max(ys[i] - 10, 22) if above else min(ys[i] + 18, 226)
-                while any(abs(x - px) < 80 and abs(ly - py) < 11 for px, py in placed):
-                    ly -= 12
-                placed.append((x, ly))
-                anchor = "end" if x > 600 else "start" if x < 90 else "middle"
-                extras.append(
-                    f'<text x="{x:.1f}" y="{ly:.1f}" text-anchor="{anchor}" class="lab">{label}</text>'
-                )
     return (
         '<svg viewBox="0 0 720 240" width="100%" role="img" '
         'aria-label="Each token above the line pulls towards AI, below towards human">'
@@ -250,24 +246,9 @@ def dot_chart(
         '<text x="36" y="222" class="zone" fill="#1e3a8a">towards human</text>'
         '<text x="30" y="238" class="ax">start</text>'
         '<text x="690" y="238" class="ax" text-anchor="end">end of text</text>'
-        + "".join(extras)
-        + "".join(dots)
+        + "".join(labels + stems + dots)
         + '</svg><p class="muted">Each dot is a token, the piece of text the model reads. '
-        "Point at a dot to see it. " + caption + "</p>"
-    )
-
-
-def words_of(text: str, tokens: list[dict]) -> list[str]:
-    return [text[t["start"] : t["end"]].strip() for t in tokens]
-
-
-def token_chart(text: str, tokens: list[dict]) -> str:
-    scores = [t["contribution"] for t in tokens]
-    colours = ["#b45309" if score > 0 else "#1d4ed8" for score in scores]
-    return dot_chart(
-        [(scores, words_of(text, tokens), colours)],
-        "Heights compare tokens within this text only.",
-        stems=True,
+        "Point at a dot to see it. Heights compare tokens within this text only.</p>"
     )
 
 
