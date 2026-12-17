@@ -18,7 +18,7 @@ cd ai-text-detector
 uv run python app/server.py
 ```
 
-Open http://127.0.0.1:8000. The first run installs the dependencies and the first check downloads two small language models (about 520 MB) from Hugging Face.
+Wait for the address to appear, then open http://127.0.0.1:8000. The first start installs the dependencies and downloads two small language models (about 520 MB) from Hugging Face, which takes a few minutes.
 
 Tested on Windows 11 with a CPU. Other systems are untested; on Linux the default PyTorch package also pulls GPU libraries, which is a much larger download.
 

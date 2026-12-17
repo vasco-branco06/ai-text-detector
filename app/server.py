@@ -85,8 +85,9 @@ svg text{font-family:ui-monospace,Consolas,monospace}
 <form method="post" action="/"><div class="grid g2">
 <div class="col"><div class="hd"><h2>Text</h2><small>up to $max_chars characters</small></div>
 <label for="text">Paste English text</label>
-<textarea id="text" name="text" rows="9" maxlength="$max_chars" required>
-$text</textarea><button type="submit">Check</button></div>
+<textarea id="text" aria-describedby="wait" name="text" rows="9" maxlength="$max_chars" required>
+$text</textarea><button type="submit">Check</button>
+<p class="muted" id="wait">Long texts can take up to a minute. Wait for the page to reload.</p></div>
 <div class="col"><div class="hd"><h2>Second text</h2><small>optional, to compare two</small></div>
 <label for="second">Paste a second text to overlay both charts</label>
 <textarea id="second" name="second" rows="9" maxlength="$max_chars">
@@ -490,6 +491,13 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     port = parser.parse_args().port
     server = ThreadingHTTPServer((HOST, port), Handler)
+    from detector.model import lm
+
+    print("Loading the models. The first time this downloads about 520 MB.", flush=True)
+    try:
+        lm.load()
+    except (OSError, ValueError, RuntimeError) as error:
+        print("Could not load the models:", repr(error), flush=True)
     print("http://" + HOST + ":" + str(server.server_address[1]) + "/", flush=True)
     try:
         server.serve_forever()
