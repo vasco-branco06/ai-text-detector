@@ -74,8 +74,10 @@ Code: MIT, see [LICENSE](LICENSE). Data and models, with versions and hashes: [L
 ```sh
 uv run pytest -q --ignore=tests/test_data_splits.py
 uv run ruff check .
+uv run python scripts/eval/guard.py
 ```
 
+`guard.py` is a quality check: it fails if more than 2% of the non-native human essays would be called AI. It needs the built data.
 `tests/test_data_splits.py` checks the training data, which is not in the repository. It runs with a plain `uv run pytest -q` once you have built the data.
 
 To rebuild from the public data, run the scripts in `scripts/data/`, then `scripts/model/train.py`, then `scripts/eval/evaluate.py calibration --calibrate`. A model you train is saved in `artifacts/` and used instead of the one in `weights/`.
